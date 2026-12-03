@@ -1,0 +1,22 @@
+name: Daily Threads Tokyo Food Sync
+
+on:
+  schedule:
+    # 每日日本時間 10:00 (01:00 UTC) 及 19:00 (10:00 UTC) 自動抓取 Threads 東京美食貼文
+    - cron: '0 1,10 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Tokyo Food Map Threads API Sync
+        run: |
+          if [ -z "${{ secrets.SITE_URL }}" ]; then
+            echo "請先在 GitHub Repo Secrets 設定 SITE_URL（例如 https://your-site.vercel.app）"
+            exit 1
+          fi
+          curl --fail -sS -X POST "${{ secrets.SITE_URL }}/api/cron/sync-threads" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json"
+          echo ""
