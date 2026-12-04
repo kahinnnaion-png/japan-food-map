@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
+import FallbackLeafletMap from './TokyoLeafletMap';
 import type { Restaurant } from '@/types/restaurant';
 
 export type PinScoreMode = 'tabelog' | 'google' | 'threads';
@@ -14,10 +14,6 @@ interface TokyoGoogleMapProps {
   areaFilter: string;
   onSelect: (id: string) => void;
 }
-
-const FallbackLeafletMap = dynamic(() => import('./TokyoLeafletMap'), {
-  ssr: false
-});
 
 const TOKYO_CENTER = { lat: 35.6812, lng: 139.736 };
 

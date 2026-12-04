@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
+import TokyoGoogleMap from './TokyoGoogleMap';
 import {
   buildGoogleMapsUrl,
   buildTabelogUrl,
@@ -11,28 +11,10 @@ import {
   type SyncStatus
 } from '@/types/restaurant';
 
-const TokyoGoogleMap = dynamic(() => import('./TokyoGoogleMap'), {
-  ssr: false,
-  loading: () => (
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'var(--text-muted)',
-        fontSize: '13px'
-      }}
-    >
-      正在載入 Google Maps 東京互動地圖…
-    </div>
-  )
-});
-
 interface TokyoFoodAppProps {
   initialRestaurants: Restaurant[];
   initialStatus: SyncStatus;
+  initialNowIso: string;
 }
 
 type SortKey = 'trending' | 'tabelog' | 'google' | 'priceAsc' | 'waitAsc';
@@ -62,14 +44,14 @@ const SAMPLE_POSTS = [
   }
 ];
 
-function getTokyoDate(): Date {
-  const now = new Date();
-  const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-  return new Date(utcMs + 9 * 3600000);
+function getTokyoTimeParts(baseIso?: string): { hour: number; minute: number } {
+  const ms = (baseIso ? Date.parse(baseIso) : Date.now()) + 9 * 3600000;
+  const jst = new Date(ms);
+  return { hour: jst.getUTCHours(), minute: jst.getUTCMinutes() };
 }
 
-function isRestaurantOpenNow(r: Restaurant, jstDate: Date): boolean {
-  const hr = jstDate.getHours() + jstDate.getMinutes() / 60;
+function isRestaurantOpenNow(r: Restaurant, jst: { hour: number; minute: number }): boolean {
+  const hr = jst.hour + jst.minute / 60;
   if (r.hours.close > 24) {
     return hr >= r.hours.open || hr < r.hours.close - 24;
   }
@@ -81,7 +63,11 @@ function formatLikes(n: number): string {
   return String(n);
 }
 
-export default function TokyoFoodApp({ initialRestaurants, initialStatus }: TokyoFoodAppProps) {
+export default function TokyoFoodApp({
+  initialRestaurants,
+  initialStatus,
+  initialNowIso
+}: TokyoFoodAppProps) {
   const [restaurants, setRestaurants] = useState<Restaurant[]>(initialRestaurants);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(initialStatus);
 
@@ -104,9 +90,11 @@ export default function TokyoFoodApp({ initialRestaurants, initialStatus }: Toky
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [showTabelogGuide, setShowTabelogGuide] = useState(false);
 
-  // Theme & live Tokyo clock
+  // Theme & live Tokyo clock (SSR-safe deterministic initial time)
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [tokyoNow, setTokyoNow] = useState<Date>(() => getTokyoDate());
+  const [tokyoNow, setTokyoNow] = useState<{ hour: number; minute: number }>(() =>
+    getTokyoTimeParts(initialNowIso)
+  );
 
   // Saved trip list (localStorage)
   const [saved, setSaved] = useState<Record<string, { day: string }>>({});
@@ -158,7 +146,7 @@ export default function TokyoFoodApp({ initialRestaurants, initialStatus }: Toky
       }
     });
 
-    const timer = setInterval(() => setTokyoNow(getTokyoDate()), 30000);
+    const timer = setInterval(() => setTokyoNow(getTokyoTimeParts()), 30000);
     return () => clearInterval(timer);
   }, []);
 
@@ -407,8 +395,8 @@ export default function TokyoFoodApp({ initialRestaurants, initialStatus }: Toky
     }
   };
 
-  const tokyoClockStr = `${String(tokyoNow.getHours()).padStart(2, '0')}:${String(
-    tokyoNow.getMinutes()
+  const tokyoClockStr = `${String(tokyoNow.hour).padStart(2, '0')}:${String(
+    tokyoNow.minute
   ).padStart(2, '0')}`;
 
   const savedCount = Object.keys(saved).filter((id) => restaurants.some((r) => r.id === id)).length;
