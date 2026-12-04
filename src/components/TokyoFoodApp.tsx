@@ -11,7 +11,7 @@ import {
   type SyncStatus
 } from '@/types/restaurant';
 
-const TokyoLeafletMap = dynamic(() => import('./TokyoLeafletMap'), {
+const TokyoGoogleMap = dynamic(() => import('./TokyoGoogleMap'), {
   ssr: false,
   loading: () => (
     <div
@@ -25,7 +25,7 @@ const TokyoLeafletMap = dynamic(() => import('./TokyoLeafletMap'), {
         fontSize: '13px'
       }}
     >
-      正在載入東京免費實景地圖（Leaflet）…
+      正在載入 Google Maps 東京互動地圖…
     </div>
   )
 });
@@ -684,9 +684,9 @@ export default function TokyoFoodApp({ initialRestaurants, initialStatus }: Toky
             <div style={{ minWidth: 0 }}>
               <div className="brand-title-row">
                 <h1 className="brand-title">東京搵食圖鑑</h1>
-                <span className="brand-pill">Threads API × Tabelog × Leaflet</span>
+                <span className="brand-pill">Threads API × Tabelog × Google Maps</span>
               </div>
-              <p className="brand-sub">免費東京地圖・Tabelog vs Google 對照・一鍵跳去 Google Maps 導航</p>
+              <p className="brand-sub">Google Maps 實景鐵路地圖・Tabelog 口碑對照・AI 排隊攻略</p>
             </div>
           </div>
 
@@ -1024,9 +1024,9 @@ export default function TokyoFoodApp({ initialRestaurants, initialStatus }: Toky
           )}
         </aside>
 
-        {/* Right Panel: Real Free Leaflet Tokyo Map */}
+        {/* Right Panel: Google Maps JavaScript API Interactive Map */}
         <section className={`map-panel ${mobileView === 'list' ? 'mobile-hidden' : ''}`}>
-          <TokyoLeafletMap
+          <TokyoGoogleMap
             restaurants={filtered}
             selectedId={selectedId}
             savedIds={saved}
@@ -1349,6 +1349,14 @@ export default function TokyoFoodApp({ initialRestaurants, initialStatus }: Toky
                     {syncStatus.integrations.aiExtractor
                       ? `● 已啟用 (${syncStatus.integrations.aiExtractor.toUpperCase()})`
                       : '○ 本地規則引擎（可加 GEMINI_API_KEY）'}
+                  </span>
+                </div>
+                <div className="status-item">
+                  <strong>Google Maps JS 地圖</strong>
+                  <span style={{ color: syncStatus.integrations.googleMapsJs ? 'var(--green)' : 'var(--amber)' }}>
+                    {syncStatus.integrations.googleMapsJs
+                      ? '● 已連線 (原生 Google Maps + 鐵路層)'
+                      : '○ 待設定 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY'}
                   </span>
                 </div>
                 <div className="status-item">

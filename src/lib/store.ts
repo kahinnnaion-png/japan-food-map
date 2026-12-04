@@ -266,6 +266,7 @@ export async function getSyncStatus(): Promise<SyncStatus> {
     : process.env.OPENAI_API_KEY
       ? 'openai'
       : false;
+  const hasGoogleMapsJs = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
   const hasPlaces = Boolean(process.env.GOOGLE_PLACES_API_KEY);
   const hasSupabase = Boolean(getSupabase());
 
@@ -287,7 +288,7 @@ export async function getSyncStatus(): Promise<SyncStatus> {
   }
 
   const mode: SyncStatus['mode'] =
-    hasThreads && aiExtractor ? 'live' : aiExtractor || hasPlaces ? 'hybrid' : 'demo';
+    hasThreads && aiExtractor ? 'live' : aiExtractor || hasPlaces || hasGoogleMapsJs ? 'hybrid' : 'demo';
 
   return {
     mode,
@@ -295,6 +296,7 @@ export async function getSyncStatus(): Promise<SyncStatus> {
     integrations: {
       threadsApi: hasThreads,
       aiExtractor,
+      googleMapsJs: hasGoogleMapsJs,
       googlePlaces: hasPlaces,
       supabase: hasSupabase
     },

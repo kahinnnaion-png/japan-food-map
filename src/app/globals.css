@@ -1157,6 +1157,20 @@ a {
   text-align: center;
 }
 
+/* Google Maps API Key Setup Banner */
+.gmaps-setup-banner {
+  position: absolute;
+  left: 12px;
+  bottom: 24px;
+  z-index: 470;
+  width: min(410px, calc(100% - 24px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
 /* Status Rows */
 .status-grid {
   display: grid;

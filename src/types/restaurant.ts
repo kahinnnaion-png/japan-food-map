@@ -67,6 +67,7 @@ export interface SyncStatus {
   integrations: {
     threadsApi: boolean;
     aiExtractor: 'gemini' | 'openai' | false;
+    googleMapsJs: boolean;
     googlePlaces: boolean;
     supabase: boolean;
   };
